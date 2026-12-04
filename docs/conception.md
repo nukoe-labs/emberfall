@@ -15,7 +15,7 @@ casse le jeu. Dépôt public sous licence MIT. Ce dossier est écrit avant toute
 | Slay the Spire (référence de la combinaison) | https://store.steampowered.com/app/646570/ | Un choix de carte à chaque étape, des synergies qui se multiplient | Chaque carte vaut selon les autres ; maîtrise longue | Peu d'action en temps réel |
 
 Les raisons du retour des joueurs viennent de la présentation de chaque jeu et de la méthode de la porte 1 ; les
-reproches sont à vérifier sur les avis Steam lors de la tâche « Étude » du jalon 1 (l'issue « Conception » les liste
+reproches sont à vérifier sur les commentaires de joueurs Steam lors de la tâche « Étude » du jalon 1 (l'issue « Conception » les liste
 avec leur lien exact).
 
 ## 2. Concept, décision et originalité
