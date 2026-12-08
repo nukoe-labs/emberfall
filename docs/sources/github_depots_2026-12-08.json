@@ -1,0 +1,132 @@
+{
+ "releve_le": "2026-12-08",
+ "source": "gh api repos/<depot>",
+ "depots": [
+  {
+   "archived": false,
+   "full_name": "Mocas-12/no-survivor-game",
+   "html_url": "https://github.com/Mocas-12/no-survivor-game",
+   "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "node_id": "MDc6TGljZW5zZTEz",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit"
+   },
+   "pushed_at": "2026-11-09T15:56:46Z",
+   "stargazers_count": 35
+  },
+  {
+   "archived": false,
+   "full_name": "skytek-dotcom/godot-4-survivors-like-workbooks",
+   "html_url": "https://github.com/skytek-dotcom/godot-4-survivors-like-workbooks",
+   "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "node_id": "MDc6TGljZW5zZTEz",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit"
+   },
+   "pushed_at": "2026-11-04T10:21:21Z",
+   "stargazers_count": 0
+  },
+  {
+   "archived": false,
+   "full_name": "Unwin41/shiftborn",
+   "html_url": "https://github.com/Unwin41/shiftborn",
+   "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "node_id": "MDc6TGljZW5zZTEz",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit"
+   },
+   "pushed_at": "2026-11-08T19:53:50Z",
+   "stargazers_count": 0
+  },
+  {
+   "archived": false,
+   "full_name": "wnsrn3436/open-game-works-game-iso-survivors",
+   "html_url": "https://github.com/wnsrn3436/open-game-works-game-iso-survivors",
+   "license": {
+    "key": "other",
+    "name": "Other",
+    "node_id": "MDc6TGljZW5zZTA=",
+    "spdx_id": "NOASSERTION",
+    "url": null
+   },
+   "pushed_at": "2026-11-09T17:23:01Z",
+   "stargazers_count": 0
+  },
+  {
+   "archived": false,
+   "full_name": "Mr-Salticidae/last-stand",
+   "html_url": "https://github.com/Mr-Salticidae/last-stand",
+   "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "node_id": "MDc6TGljZW5zZTEz",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit"
+   },
+   "pushed_at": "2026-08-16T00:29:52Z",
+   "stargazers_count": 2
+  },
+  {
+   "archived": false,
+   "full_name": "ramokz/phantom-camera",
+   "html_url": "https://github.com/ramokz/phantom-camera",
+   "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "node_id": "MDc6TGljZW5zZTEz",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit"
+   },
+   "pushed_at": "2026-12-06T13:18:43Z",
+   "stargazers_count": 3697
+  },
+  {
+   "archived": false,
+   "full_name": "Maaack/Godot-Game-Template",
+   "html_url": "https://github.com/Maaack/Godot-Game-Template",
+   "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "node_id": "MDc6TGljZW5zZTEz",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit"
+   },
+   "pushed_at": "2026-12-04T06:35:09Z",
+   "stargazers_count": 1772
+  },
+  {
+   "archived": false,
+   "full_name": "godot-gdunit-labs/gdUnit4",
+   "html_url": "https://github.com/godot-gdunit-labs/gdUnit4",
+   "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "node_id": "MDc6TGljZW5zZTEz",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit"
+   },
+   "pushed_at": "2026-12-07T18:37:43Z",
+   "stargazers_count": 1338
+  },
+  {
+   "archived": false,
+   "full_name": "abarichello/godot-ci",
+   "html_url": "https://github.com/abarichello/godot-ci",
+   "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "node_id": "MDc6TGljZW5zZTEz",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit"
+   },
+   "pushed_at": "2026-10-20T18:48:06Z",
+   "stargazers_count": 1166
+  }
+ ]
+}
