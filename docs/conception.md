@@ -1,379 +1,429 @@
-# Cinderwick (dépôt `emberfall`) : dossier de conception, version 6
+# Cinderwick (dépôt `emberfall`) : dossier de conception, version 7
 
-Jeu 3D en temps réel sous Godot 4, genre « survivors-like » en vue du dessus inclinée. Le joueur pilote un porteur de
-lanterne et oriente lui-même un cône de lumière pour brûler les ombres de la forêt. Dépôt public sous licence MIT. Ce
-dossier précède toute ligne de code (porte 1 de `METHODOLOGIE_JEUX.md`).
+Jeu 3D en temps réel sous Godot 4, genre **survie et fabrication dans un monde de blocs, à la Minecraft**. Le joueur
+pilote un porteur de lanterne : il récolte, fabrique, construit un refuge et des chaînes de lumière, et traverse six
+biomes dont les nuits laissent sortir des ombres que seule la lumière arrête. Dépôt public sous licence MIT. Ce dossier
+précède toute ligne de code (porte 1 de `METHODOLOGIE_JEUX.md`).
 
-**Nom** : le 08/12/2026, la recherche Steam `storesearch?term=Emberfall` rend quatre titres dont « Emberfall » et « Ember
-Fall » ; le nom est donc abandonné pour le jeu. Titre retenu : **Cinderwick** (la recherche Steam rend 0 résultat pour
-« Cinderwick », « Emberwick », « Wickfall » ; « Lanternfall » est pris). Le 08/12/2026, `itch.io/search?q=Cinderwick` rend 11 résultats
-dont aucun nommé « Cinderwick » ; le plus proche est « Cinderwake » (plusieurs fiches, jeux de rôle et icônes), un nom voisin à ne
-pas confondre. L'App Store, Google Play et les registres de marques (EUIPO, USPTO) ne sont pas interrogeables d'ici : l'étude du Mac les
-vérifie avant toute annonce, et le titre change si un conflit apparaît (aucune annonce avant `jeux/valides.txt`). `emberfall` reste le nom de code du dépôt
-jusqu'à une PR de renommage dédiée.
+**Décision de l'utilisateur du 14/12/2026** (`FAIT.md`, ligne 3 : « emberfall: ok », choix (b)) : le genre est « survie et
+fabrication, à la Minecraft ». Les versions 1 à 6 (survivors-like, puis survivors-like avec la fabrication reportée au
+second jeu) sont abandonnées ; elles restent dans l'historique de la branche `docs/conception-v6`. La question Q-600
+(genre) est donc tranchée par l'utilisateur ; les questions Q-609 (chargement) et Q-610 (export sans threads) ne le
+sont pas : ce sont des **risques** traités en §8, avec parade et plan B.
 
-## 1. Succès mondiaux, sources relevées le 08/12/2026
+**Nom** : titre de travail **Cinderwick**, nom de code du dépôt `emberfall`. Le 08/12/2026 la recherche Steam sur
+« Emberfall » rendait quatre titres, la recherche « Cinderwick » aucun. Les registres de marques, l'App Store et Google
+Play ne sont pas consultables d'ici : voir « Points en attente ». Aucune annonce avant `jeux/valides.txt`.
 
-Les noms et identifiants viennent de `store.steampowered.com/api/appdetails` (relus ce jour) ; le classement vient de
-`ISteamChartsService/GetMostPlayedGames` (100 premiers, réponse brute jointe : `docs/sources/steam_GetMostPlayedGames_2026-12-08.json`) ;
-les reproches sont des évaluations Steam réelles, avec leur lien. Les évaluations totales du tableau sont **toutes langues** ;
-les parts positives plus bas sont **en anglais seulement** (elles sont étiquetées comme telles).
+## 1. Succès mondiaux du genre, sources relevées
 
-| Succès (appid, sortie, évaluations totales) | Boucle | Ce qui retient | Reproche réel (lien) |
-|---|---|---|---|
-| Vampire Survivors (1794680, 20/10/2022, 254 636) | déplacement seul, tir automatique, une carte parmi trois | puissance qui explose, évolutions | « shallow manufactured addiction delivered through progression induced dopamine hits » https://steamcommunity.com/id/ckx78nt1/recommended/1794680/ |
-| Brotato (1942280, 23/06/2023, 116 622 ; rang 96 des plus joués) | arène, vagues chronométrées, boutique | objets qui changent la partie | « Monsters scales too fast. It quickly become a game of "who gets one-shotted first" » https://steamcommunity.com/profiles/76561198060420984/recommended/1942280/ |
-| Halls of Torment (2218750, 24/09/2024, 31 211) | vue 3/4, butin, classes | retour des coups, méta-progression | « once you get a couple levels the game borderline plays itself for 20-30 mins » https://steamcommunity.com/id/garethmagis/recommended/2218750/ |
-| Soulstone Survivors (2066020, 17/06/2025, 25 960) | vue du dessus, sorts, classes | quantité de contenu | « an extremely game-breaking bug … will, basically, reset your save back to 0 » https://steamcommunity.com/profiles/76561198061544877/recommended/2066020/ |
-| Deep Rock Galactic: Survivor (2321470, 17/09/2025, 47 070) | survivors-like 3D, classes | ambiance, cadence | « the grindy, slow, repetitiveness hit like a brick » https://steamcommunity.com/id/we3bus/recommended/2321470/ |
+Source du classement : `ISteamChartsService/GetMostPlayedGames`, réponse brute jointe
+(`docs/sources/steam_GetMostPlayedGames_2026-12-08.json`, `rollup_date` 2026-12-07). Le `rang` résume la semaine ; le
+`pic du jour` (`peak_in_game`) est celui d'une seule journée : les deux ne sont pas triés dans le même ordre, ce qui
+explique qu'un rang plus bas ait un pic plus haut. Aucune rétention n'est publiée par Steam : le rang et le pic sont
+des indices de popularité, pas de rétention.
 
-Part positive récente (pages Steam du 08/12/2026, évaluations en anglais, part positive des 30 derniers jours ; ce n'est pas
-une mesure de rétention, que Steam ne publie pas, mais un indice de satisfaction actuelle) :
-Vampire Survivors 98 % sur 1 902 évaluations ; Brotato 92 % sur 3 407 ; Halls of Torment 91 % sur 187 ; Soulstone 89 % sur 76 ;
-Deep Rock Galactic: Survivor 83 % sur 457. Deux autres jeux du genre sont sortis du tableau parce que leurs reproches n'ont
-pas pu être sourcés : Death Must Die (2334730, 72 % sur 51 évaluations anglaises récentes) et 20 Minutes Till Dawn (1966900,
-visée manuelle, 67 % sur 80). Le 08/12/2026 l'adresse `store.steampowered.com/appreviews/<appid>` renvoie une redirection
-(302, corps vide) depuis le serveur : aucun reproche n'est donc cité sans lien lu. La tâche « Étude » du jalon 0a lira leurs
-évaluations sur le Mac et les ajoutera à l'issue. Les deux ont une part positive récente plus basse malgré une visée
-manuelle ou des classes : la visée seule ne suffit pas, d'où l'abri derrière les troncs (§2). Slay the Spire est retiré
-du tableau (hors genre).
+| Succès (appid) | Rang / rang la semaine d'avant / pic du jour | Boucle (description du genre, non sourcée par lien) |
+|---|---|---|
+| Rust (252490) | 21 / 29 / 116 048 | récolter, bâtir, survivre à d'autres joueurs |
+| Terraria (105600) | 26 / 27 / 32 858 | creuser, fabriquer, bâtir, boss par paliers |
+| Don't Starve Together (322330) | 37 / 39 / 50 250 | survie sous menace de l'obscurité, fabrication, saisons |
+| Project Zomboid (108600) | 42 / 45 / 35 204 | survie lente, base fortifiée, mort définitive |
+| Valheim (892970) | 54 / 50 / 37 269 | récolter, bâtir, boss par biome qui ouvrent les outils suivants |
+| Enshrouded (1203620) | 88 / 77 / 28 716 | monde de blocs, zone sûre étendue par des autels de flamme, brume mortelle sous minuterie |
+| Palworld (1623730) | 64 / 72 / 38 768 | capturer, fabriquer, bâtir une base |
+| Minecraft | hors Steam : pas de rang relevé | monde de blocs modifiable, outils par paliers, nuit dangereuse |
 
-(Soulstone Survivors : l'identifiant 1895410 de la version 2 était faux, corrigé en 2066020.)
+Poki, page « survival » relevée le 08/12/2026 (`docs/sources/poki_survival_2026-12-08.txt`, 75 jeux, ordre d'affichage, pas un
+classement officiel) : au nom seulement (aucun n'a été joué), 4 sont de la construction en blocs ou en bac à sable
+(survival-builder, fantasy-sandbox, blocky-universe, cube-builder) et une vingtaine sont des survies d'arène ou de
+horde (par exemple survival-island, survivor-z, duo-survival, zombie-outbreak-arena, horde-archer-survivor) : la page
+mêle les deux genres. Le web
+récompense bien la construction rapide en blocs.
 
-**Classements web et mobile** (le jeu vise le navigateur et le téléphone) : la page `poki.com/en/survival` relevée le 08/12/2026
-(liste brute dans `docs/sources/poki_survival_2026-12-08.txt`, ordre d'affichage de la page, pas un classement officiel) montre des
-jeux de survie et de construction (survival-builder, ragdoll-king-survivor, fantasy-sandbox, blocky-universe) : le web
-récompense la construction rapide plus que la horde seule, ce qui appuie les relais (§2, point 5). `crazygames.com/t/survival` renvoie 404 et
-l'App Store comme Google Play ne sont pas lisibles depuis le serveur le 08/12/2026 : l'étude du Mac relève ces trois
-classements et au moins 10 évaluations négatives par titre, puis écrit les reproches récurrents ; le dossier ne passe pas à la porte 2 sans cette note.
-Le reproche cité par jeu est un exemple, pas une synthèse.
+Ce que les succès montrent (lecture de conception, à confirmer par l'étude du Mac, « Points en attente ») :
+(1) les jeux de la liste qui durent le plus ordonnent la progression par **paliers d'outils et de biomes** (Terraria,
+Valheim, Minecraft) ; (2) l'obscurité comme menace est éprouvée (Don't Starve Together) ; (3) la construction est une
+expression personnelle (porte 0 : « construire, décorer »). **Les reproches des joueurs de ces titres n'ont pas été
+sourcés** : l'adresse des retours de joueurs Steam renvoie un corps vide depuis le serveur le 15/12/2026, et la recherche
+d'originalité sur Steam est bloquée par le garde-fou d'envoi de données. Aucun reproche n'est donc inventé ; l'étude du
+Mac (§12) relève au moins 10 retours négatifs par titre, avec le lien de chacun, et le jalon 0a ne se clôt pas sans elle.
 
-Ce que les reproches imposent à Cinderwick : fin de partie passive (Halls of Torment, Vampire Survivors) → l'attaque est
-commandée et le cône doit être tourné en permanence ; difficulté qui monte trop vite (Brotato) → courbe mesurée par
-simulation ; sauvegarde perdue (Soulstone) → sauvegarde versionnée, export/import, test de migration ; grind des
-déblocages (Deep Rock Galactic: Survivor) → coût du dernier déblocage plafonné (voir §4), aucun palier à +1 %.
+Étude conservée de la version 6 (genre voisin, la horde de nuit) : Vampire Survivors (1794680), Brotato (1942280),
+Halls of Torment (2218750), Soulstone Survivors (2066020), Deep Rock Galactic: Survivor (2321470), reproches sourcés
+dans la version 6 du dossier. Retenu pour la nuit seulement : **la fin passive d'une partie gagnée d'avance, la difficulté
+qui monte trop vite, la sauvegarde perdue et le grind des déblocages sont les quatre reproches à éviter**.
 
-## 1 bis. Choix du genre, comparé à la survie et fabrication
-
-Données Steam du 08/12/2026 (`GetMostPlayedGames`, réponse brute jointe) : Terraria rang 26 (pic du jour 32 858, 607 192
-évaluations toutes langues, 97 % positifs), Valheim rang 54 (pic du jour 37 269, 277 174 évaluations, 94 %), Brotato rang 96 (pic
-du jour 17 122). **Pourquoi le rang 54 a un pic plus haut que le rang 26** : la réponse a `rollup_date` 2026-12-07 et un champ
-`last_week_rank` ; le champ `peak_in_game` est le pic d'une seule journée, alors que le rang résume la semaine. Dans les 100 lignes
-jointes, 48 paires voisines ont un pic décroissant à l'envers du rang : le rang n'est pas trié par ce pic, ce qui explique
-le cas sans contradiction de données. La survie et fabrication retient bien (grandes bases de joueurs, 94 à 97 % positifs),
-et l'utilisateur cite Minecraft. **Arbitrage demandé à l'utilisateur (Q-600)** : la méthode dit que l'agent retient le
-genre de plus forte rétention, mais Steam ne publie aucune rétention ; l'agent propose le survivors-like pour le premier jeu
-et la survie et fabrication pour le second ; sans réponse, ce choix tient. Les raisons mesurables du choix : (1) un monde modifiable demande un maillage en blocs mis à jour en continu (`godot_voxel` utilise
-des threads, indisponibles dans l'export web sans threads exigé par la méthode) ; (2) la boucle de partie de 2 à 3
-minutes et la durée de 20 heures sont atteintes plus sûrement par une boucle d'arène que par un monde ouvert à
-construire. Le genre survie et fabrication reste le candidat du **deuxième jeu**, qui ne démarre qu'après la publication
-de celui-ci (méthode).
+Conséquences de conception : difficulté mesurée par simulation (§9) ; sauvegarde versionnée, export, import, test de
+migration (§7) ; aucun déblocage à coût démesuré (§6) ; la nuit est une décision (où poser la lumière), jamais une
+attente.
 
 ## 2. Concept, décision, originalité
 
-**Concept** : le porteur d'une lanterne dont le rayon est sa vie. **Vocabulaire** : le « rayon de vie » est la distance en mètres
-de lumière qui entoure le porteur (8 m au départ, 1 m = fin de partie) ; il est distinct de la portée du cône (8 m) et de son angle (50°).
-Une lanterne comme « Lanterne pulsante » fait osciller le rayon de vie entre 5 et 11 m : les contacts d'ombres retirent 0,5 m
-au rayon *courant*, donc l'oscillation change le moment du danger, pas la règle de fin. L'idée d'une lumière qui protège existe (Alan Wake,
-Don't Starve) : ce qu'on ajoute, c'est ce qui suit.
-1. **Cône orienté** (souris, stick droit, doigt) : le joueur vise, il ne subit pas un tir automatique.
-2. **Éclat** (tenir le bouton) : le cône brûle quatre fois plus fort ; tant qu'on tient, le rayon de vie baisse de 1,0 m par
-   seconde (une seconde d'Éclat coûte 1,0 m) ; le rayon ne se regagne qu'à 0,15 m par seconde et seulement hors contact et
-   hors Éclat, soit 6,7 secondes de répit pour chaque seconde d'Éclat. Éclat ne se lance pas sous 2 m de rayon. Le coût est donc
-   réel : trois secondes d'Éclat de suite retirent 3,0 m des 8 m de départ.
-3. **Les arbres coupent la lumière** : derrière chaque tronc, une zone d'ombre où les ombres avancent sans être brûlées,
-   et un abri où la lanterne ne baisse pas. Le placement par rapport au décor devient la décision. **Parade au
-   campement, valable dès la nuit 1** : un abri protège 6 s d'occupation continue, puis le tronc se couvre de cendres et
-   l'abri disparaît 15 s ; les ombres contournent un tronc occupé (elles prennent le côté éclairé) ; le rayon se regagne
-   à 0,15 m/s partout, y compris à l'abri, donc rester ne rapporte rien.
-4. **Fusions qui dépendent de l'ordre de prise**, affichées sur la carte (voir plus bas).
-5. **Relais (mécanique signature : la lumière change la carte pour toute la nuit)**. Le joueur plante un relais contre un
-   tronc pour 8 braises (6 au plus par nuit). Un relais éclaire un cercle de 4 m en permanence, où les ombres brûlent à 3 points
-   par seconde sans que le joueur soit là, et il a 40 points de vie (les « rongeuses », 1 ombre sur 6 dès la vague 2,
-   le visent en priorité). **Deux relais à moins de 6 m forment un fil de lumière** : toute ombre qui le traverse prend
-   20 points. La carte de la nuit se construit donc : où planter, quels relais relier, quel tronc garder pour s'abriter.
-   Le relais est aussi la parade au campement : le joueur n'a plus de raison de rester dans un abri, il doit aller poser,
-   défendre et relier. Lien avec Alan Wake : lui brûle l'ombre avec un faisceau tenu à la main ; ici le faisceau est le moyen de
-   gagner du temps pour construire une défense qui dure toute la nuit (famille « tower defense » à la « Dungeon Defenders » dans un
-   survivors-like) ; aucun jeu de la liste du §1 ne mêle les deux (à vérifier sur le Mac dans l'étude).
+**Concept** : un monde de blocs de 1 m, modifiable bloc par bloc, où la **lumière est la ressource centrale**. De jour
+tout est sûr ; la nuit et dans les cavernes, des **ombres** apparaissent seulement dans les zones sans lumière et brûlent
+dans la lumière. Le joueur étend ainsi sa zone sûre en posant des sources de lumière, et décide à chaque minute : où
+poser la prochaine lumière, quoi récolter avant que la lanterne ne s'épuise, et quand rentrer.
 
-Concurrents à visée manuelle : 20 Minutes Till Dawn (visée) et l'option de visée de Halls of Torment. Cinderwick s'en
-distingue par l'abri (point 3) et par le rayon-vie (point 2) : ni l'un ni l'autre n'y existe.
+**Vocabulaire exact.**
+- **Source de lumière** : torche, lanterne du porteur, phare, Grand Feu. Une position est **éclairée** si la distance
+  (en mètres, de centre à centre) à une source est inférieure ou égale à son rayon **et** qu'aucun bloc plein ne se trouve
+  sur le segment entre les deux. Sinon elle est **dans le noir**. Pour l'huile et la naissance des ombres, **la lanterne du porteur ne compte pas comme
+  source** : le porteur est « dans le noir » si aucune torche, aucun phare, aucun Grand Feu ni le jour ne l'éclaire ; sa lanterne
+  lui donne son rayon visible et sa brûlure, pas la sécurité. Le jour, tout l'extérieur à ciel ouvert est éclairé.
+- **Fil de lumière** : deux sources fixes (torche, phare ou Grand Feu) à 8 m ou moins, en ligne dégagée, forment un fil.
+  Toute ombre qui traverse le segment perd 20 points de vie, au plus une fois toutes les 2 s par ombre.
+- **Huile** : réserve de la lanterne, en unités ; 1 unité = 1 seconde passée dans le noir.
 
-**Boucle courte, chiffrée** (valeurs de départ, ajustées par la simulation) : le porteur marche à 4,0 m/s ; une ombre
-simple a 24 points de vie et avance à 2,2 m/s ; le cône (angle 50°, portée 8 m) inflige 12 points par seconde, 48 avec
-Éclat : une ombre brûle en 2,0 s, ou 0,5 s avec Éclat. Une ombre qui touche le porteur retire 0,5 m de rayon ; le rayon
-regagne 0,15 m par seconde hors contact, démarre à 8 m, la partie finit à 1 m. Une ombre brûlée laisse une braise
-(valeur 1) qui s'attire à 2 m. Une braise ramassée donne 1 point d'expérience ; la carte arrive à 12 points au début.
+**Formules (entiers ; les divisions sont entières, arrondies vers le bas).**
+- Capacité de la lanterne : `150 + 45 × n` unités, `n` = niveau d'amélioration (0 à 3), donc 150, 195, 240, 285.
+- Consommation : −1 unité par seconde si le porteur est dans le noir ; 0 sinon.
+- **Rayon de la lanterne** (m) : `3 + (5 × huile) / capacité` : 8 m pleine, 3 m à 0 huile. À 0 huile le rayon reste 3 m
+  (la lanterne ne s'éteint jamais) mais le porteur perd 2 points de vie par seconde passée dans le noir.
+- Brûlure d'une ombre éclairée, points de vie par seconde : torche 4, lanterne 8, phare 10, Grand Feu 16 ; si plusieurs
+  sources l'éclairent, **la plus forte seule** compte (pas d'addition).
+- Rayons : torche 4 m, phare 8 m, Grand Feu 14 m.
+- Une ombre n'apparaît **que** sur un bloc dans le noir, à 12 à 24 m du porteur, hors vue directe d'une source ; une ombre
+  qui entre dans une zone éclairée brûle, elle ne s'arrête pas : la lumière se **gagne** par l'arme et par la pose.
 
-**Cartes (42)** : six marques (flamme, givre, vent, orage, floraison, os) × 7 cartes par marque : 3 améliorations
-chiffrées (dégâts, portée, angle), 2 modificateurs d'Éclat, 1 aura passive, 1 compagnon (petite lueur qui brûle seule).
-Chaque carte est un enregistrement de `data/cartes.json` (nom, marque, type, valeurs par niveau 1 à 3, texte court).
-**18 cartes de départ** : les marques flamme, givre et vent, 6 cartes chacune (3 améliorations, 2 modificateurs
-d'Éclat, 1 aura) ; leur compagnon (3 cartes) et les 3 autres marques (21 cartes) forment les 24 cartes des 12 paquets du
-foyer. Dès la nuit 1, le joueur peut donc bâtir autour d'un feu qui se propage (flamme), d'un contrôle (givre) ou d'une
-mobilité (vent) ; chaque marque a 3 améliorations et 2 modificateurs d'Éclat, donc 3 axes différents de build. Test de
-données : les 18 cartes de départ forment au moins 3 builds qui diffèrent d'au moins 4 cartes.
-**Fusions** : 15 paires de marques ; une fusion a un effet de base identique dans les deux ordres et un bonus qui
-dépend de l'ordre (30 bonus), affiché par deux icônes et une flèche (« flamme puis vent : le feu se propage » ; « vent
-puis flamme : le feu dure plus longtemps »). Chaque bonus a un test qui prend les deux cartes dans l'ordre.
+**Concurrent le plus proche : Enshrouded** (monde de blocs, zone sûre qu'on étend avec des flammes, zone hostile
+parcourue sous minuterie). Différences de conception, à confirmer en jouant (Mac) : ici la minuterie est une **ressource
+fabriquée** (l'huile, que le joueur produit et dépense), non une jauge qui se vide ; la lumière est aussi une **arme** (elle
+brûle) et un **réseau** (le fil de lumière) ; la boucle de partie est une sortie de 2 à 5 minutes ; et ce sont les ombres qui
+visent la lumière elle-même (Voile, Brute, §3). Elle diffère de Don't Starve par le monde de blocs modifiable et la
+construction libre.
 
-## 2 bis. Les 30 premières secondes et le tutoriel jouable
+**Ce que le jeu ajoute à Minecraft, Terraria, Valheim, Don't Starve et Enshrouded** (il ne prétend à aucune première mondiale) :
+1. la lumière est à la fois la **vie** (la lanterne protège), le **carburant** (huile limitée hors lumière) et le **mur**
+   (le fil de lumière blesse sans que le joueur soit là) ;
+2. la **boucle de partie est une sortie** limitée par l'huile (150 s dans le noir au départ, soit moins que les 180 s d'une nuit : il faut rentrer ou poser des lumières) : on part, on revient ;
+3. une nuit se **prépare** en construisant le réseau de lumière, pas en se cachant : rester dans un abri sans lumière
+   n'est jamais sûr (les Brutes cassent les blocs non éclairés et les torches, les Voiles éteignent les lumières, §3).
 
-Aucun texte avant la première action. 0 à 3 s : le porteur est déjà dans la forêt, la lanterne allumée, une ombre simple entre
-dans le cône à 6 m ; le seul texte est une icône de souris (ou de stick, ou de doigt) qui tourne le cône. 3 à 10 s : l'ombre
-brûle en 2,0 s, 12 points par seconde (§2), éclats et son de brûlure ; une braise vole vers le porteur. 10 à 20 s : trois ombres
-arrivent de côtés différents ; un tronc est mis en valeur par une lueur ambre sur l'abri. 20 à 30 s : le bouton d'Éclat
-apparaît quand 3 ombres sont dans le cône, avec le coût (1,0 m) montré sur le rayon ; la première carte (parmi trois) arrive à
-12 braises, vers 40 s. Le tutoriel est cette première nuit de la région 1, jouable, sans écran de règles. La capture
-« en jeu » prise 5 s après le départ montre déjà une ombre dans le cône. Mesure : temps avant la première action du joueur
-≤ 3 s, relevé par le mode essai.
+**Recherche d'originalité (ce qui a pu être fait ici le 15/12/2026).** Faits connus des jeux cités, à confirmer au Mac
+par la recherche Steam, Poki, CrazyGames et GitHub : Minecraft lie l'apparition des monstres au niveau de lumière ;
+Don't Starve punit l'obscurité ; Valheim et Terraria règlent la menace par biome et boss. La combinaison « lumière =
+vie = carburant = mur + sortie de 2 à 5 minutes » n'est **pas prouvée inédite** ; Core Keeper (appid 1621690, mine et bâtit dans l'obscurité à la lumière des torches) en est aussi voisin : la recherche d'un jeu équivalent est une
+tâche du Mac (« Points en attente ») ; le dossier ne l'affirme pas.
 
-## 3. Boucles, modes, rendez-vous
+## 3. Boucle courte, boucle de partie, boucle longue
 
-- **Courte** : voir §2.
-- **De partie (2 à 3 minutes)** : une **vague** ; une nuit = quatre vagues + un boss, environ 10 à 12 minutes. Carte à
-  chaque fin de vague ; fin de nuit : lever du jour ou lanterne éteinte, avec « presque réussi ».
-- **Longue (semaines)** : le foyer (braises gardées → déblocages), Veilles, défi du jour, série, succès.
-- **Trois modes** : **Campagne** (18 nuits) ; **Nuit sans fin** (vagues qui montent sans limite, record personnel,
-  une graine par partie) ; **Défi du jour** (même graine pour tous, calculée sur la date UTC).
-- **Objectif visible à tout instant** : barre de braises vers la prochaine carte (haut) ; prochain déblocage du foyer et
-  braises manquantes (bas).
-- **Rendez-vous de la semaine** : la graine de la semaine (numéro de semaine ISO) donne la même nuit à tous ; le code de
-  partage contient la graine et le journal des entrées, et se **vérifie en le rejouant** (rejeu identique à graine
-  égale) : un code truqué ne se rejoue pas.
-- **Classement hebdomadaire sans serveur et sans triche** (porte 3) : le joueur copie son code de partage (graine de la
-  semaine + journal des entrées) dans une issue « Classement <semaine> » du dépôt ; un workflow GitHub rejoue chaque code avec le
-  même moteur de règles, sans écran, refuse un code qui ne se rejoue pas à l'identique ou dont le score ne correspond pas, et
-  ajoute les 100 meilleurs (pseudonyme choisi, aucune donnée personnelle) à `data/classement/<semaine>.json`, publié par
-  GitHub Pages et lu par le jeu. Un score local falsifié est donc refusé par le rejeu. Le bouton « Envoyer au classement » du jeu ouvre l'issue
-  déjà remplie (adresse `issues/new` avec titre et code préremplis) : un clic pour un joueur connecté à GitHub, et sinon le
-  joueur garde le texte de partage. Livré au jalon 6d ; test : un code modifié d'un octet ne se rejoue pas.
-  **Déterminisme, prouvé dès le jalon 0b** : les règles de `scripts/rules/` n'utilisent que des entiers (positions en
-  millimètres, angles en centièmes de degré avec table de sinus entière, temps en images fixes de 1/60 s) et aucune
-  fonction de flottants ; un test rejoue 1 000 parties enregistrées et compare le hachage de l'état final sur Godot sans écran
-  (CI) et sur l'export web (Mac) ; un hachage différent bloque le jalon 0b. Le joueur partage aussi un texte « Cinderwick 2026-12-08 : nuit 3, 41 braises, code XXXX ».
-- **Série de jours sans pression** : +1 par jour où une nuit est finie ; **2 jours de grâce par semaine glissante**
-  (ils sont consommés tout seuls) ; au-delà, la série retombe d'un palier (3, 7, 14, 30), jamais à zéro ; le record de
-  série reste affiché. Aucune notification, aucun message d'urgence.
-- **Succès (30)** : 8 de campagne, 8 de fusions, 6 de lanternes, 4 de Veilles, 4 de maîtrise ; liste dans
-  `data/succes.json` avant le jalon 5.
+**Boucle courte (quelques secondes), chiffrée.** Casser un bloc : le temps de casse est
+`dureté × 500 ms / multiplicateur d'outil` (mains 1, bois 2, pierre 4, fer 6, éclat 8), avec les duretés et le **palier d'outil minimal** : terre 1, sable 1, bûche 2, laine 1 (mains, palier 0) ; pierre 4 et
+charbon 4 (bois, palier 1) ; minerai de fer 6 (pierre, palier 2) ; cristal d'Éclat 8 (fer, palier 3) ; fer rouge des
+Cendres 10 (éclat, palier 4). Un outil de palier trop bas casse ×5 plus lentement et **ne donne rien**. Le bloc se fissure sur 4 images visibles, un son par matière, des éclats, l'objet vole vers le porteur
+en 0,3 s, tremblement de caméra de 80 ms (supprimé en mouvement réduit). Poser un bloc : 0,25 s, son et éclat.
 
-## 4. Durée de vie : contenu listé, tableau calculé, objectif 20 heures
+**Combat** : l'attaque est **commandée** (un bouton ou un clic ; pas de tir automatique). Dégâts : mains 4, épée de bois
+8, de pierre 12, de fer 18, d'éclat 26 ; délai entre deux coups 0,6 s. L'arc (3 paliers) tire à 25 m/s, 10, 14, 20 dégâts.
+**Ombres (4 types, comportements)** :
 
-**Définitions.**
-- **Lanterne héritée (12)** : la lanterne choisie au départ d'une nuit ; chacune change une règle (« Lanterne pulsante » :
-  rayon qui oscille entre 5 et 11 m ; « Lanterne jumelle » : deux cônes de 30° ; « Lanterne lente » : portée 12 m, vitesse
-  du porteur 3,0 m/s, etc.). Une est offerte, 11 se débloquent.
-- **Épreuve de lanterne (12)** : un défi écrit, un par lanterne, avec une règle et un objectif chiffré (« survivre 4
-  minutes avec un cône de 20° »), jouable après le déblocage de la lanterne.
-- **Veille (20)** : un niveau de difficulté choisi après une victoire ; la Veille k ajoute UNE règle écrite et garde celles
-  des Veilles 1 à k-1 (ombres plus rapides, braises plus rares, abris qui s'effritent…) : les Veilles s'empilent, donc
-  une nuit rejouée en Veille 10 se joue autrement qu'en Veille 1.
-- **Variantes de nuit** : chacune des 18 nuits a 3 variantes (événement de nuit parmi 14 écrits : procession, pluie de
-  cendres, brume épaisse…) : 54 nuits jouables distinctes.
-
-**Défis écrits, sans graines ni Veilles : 50** = 18 nuits + 6 boss (trois phases) + 12 épreuves de lanterne + 14 défis
-d'événement. Un défi d'événement n'est pas le simple modificateur de nuit : c'est un objectif chiffré à part, avec sa
-récompense (« traverser la procession sans perdre plus de 2 m de rayon », « brûler 40 ombres pendant la brume épaisse
-sans Éclat »), jouable depuis le foyer après avoir vu l'événement ; les 14 événements de nuit restent des modificateurs
-dans les 54 variantes, et les 14 défis sont écrits en plus dans `data/defis.json`. Le jalon 6 vérifie par test qu'il y a 50
-entrées distinctes, chacune avec un objectif chiffré.
-Avec les 54 variantes, les 20 Veilles empilables, le sans fin et le défi du jour, une nuit rejouée n'est jamais « à
-l'identique » : les builds changent aussi (42 cartes, 30 bonus de fusion). Variété du sans fin et du défi du jour :
-métrique du jalon 0c, au moins 90 % de configurations de vague distinctes sur 1 000 graines.
-
-**Les 45 déblocages du foyer** (le k-ième coûte 40 + 5k braises, soit 45 × 40 + 5 × 1 035 = 6 975 au total ; dernier :
-265 braises, soit environ 2 nuits de victoire de la région 6 (130 braises chacune) : jamais de palier à +1 %, jamais de grind sans nouveauté) : 11 lanternes (rangs 1 à 11) ; 12 paquets de 2 cartes, soit 24 cartes qui entrent dans le tirage (rangs 12 à 23) ;
-5 régions 2 à 6 (rangs 24 à 28) ; 4 règles de jeu : Éclat long, abri renforcé, second emplacement de compagnon, relance de
-carte (rangs 29 à 32) ; 5 décors du foyer (rangs 33 à 37) et 8 relais spéciaux (miroir, ressort, braise lente, cloche, etc.,
-rangs 38 à 45), chacun avec sa règle écrite. **40 sur 45 changent la façon de jouer** (lanternes, cartes, régions,
-règles, relais) ; les 5 décors du foyer sont les seuls cosmétiques.
-
-Braises par nuit : victoire 60 à 130 selon la région, défaite environ 45 % de la victoire ; taux de victoire visé 85 %
-(nuits 1 à 3), 60 % (4 à 9), 40 % (10 à 18) ; défaite 7 minutes, victoire 12 minutes.
-
-| Tranche | Somme des coûts | Braises moyennes par nuit | Nuits | Durée moyenne par nuit | Heures |
+| Type | PV de base | Vitesse | Dégâts (délai 1 s) | Comportement | Premier jour |
 |---|---|---|---|---|---|
-| Déblocages 1 à 10 | 675 | 55 | 12 | 11 min | 2,2 |
-| 11 à 30 | 2 850 | 75 | 38 | 10 min | 6,3 |
-| 31 à 45 | 3 450 | 85 | 41 | 9,5 min | 6,5 |
-| Total campagne | 6 975 | | 91 | | 15,0 |
+| Rôdeur | 20 | 3,0 m/s | 8 | marche droit vers le porteur | nuit 1 |
+| Rampant | 12 | 4,5 m/s | 5 | contourne les lumières, vise l'arrière | nuit 3 |
+| Brute | 60 | 2,2 m/s | 20 | **casse les blocs non éclairés et la torche la plus proche** (1 s par bloc) | nuit 6 |
+| Voile | 16 | 3,5 m/s, vole | 0 mais −10 huile par touche | ignore le sol ; vise la source fixe la plus proche (torche, phare) et l'**éteint 30 s** après 3 s de contact, sinon la lanterne | nuit 10 |
 
-Environ 40 % de ces nuits sont des nuits rejouées (la durée vient alors des Veilles empilées et d'autres lanternes, pas de
-la répétition à l'identique : une règle de plus à chaque Veille). Ces 91 nuits se jouent sur 54 variantes et à des Veilles croissantes (les déblocages de lanternes et de régions les
-ouvrent au fil du temps, donc environ 1,7 passage par variante, chacun avec une lanterne ou un build différents). À quoi
-s'ajoutent 12 épreuves × 10 min = 2 h et 20 Veilles × 12 min = 4 h : total 21 heures. Ces chiffres sont des cibles ; la
-PR d'équilibrage du jalon 0c les mesure sur 1 000 parties par stratégie et publie l'écart.
+**Réponse à « une ombre qui frappe sans être vue »** : une ombre dans le noir est **visible par un contour ambre**
+jusqu'à 10 m (information donnée par la forme du contour et un bruit d'approche stéréo, pas par la couleur seule) ; un
+Rampant venant de l'arrière fait un bruit de pas à 6 m ; aucun coup n'est reçu sans l'un des deux avertissements.
+Test : à vitesse maximale, le temps entre l'avertissement et le premier coup est d'au moins 0,8 s pour chaque type.
 
-## 4 bis. Les six régions
+**Vague de nuit.** Nuit 1 : exception, 2 Rôdeurs seulement. Nuit `k` (k ≥ 2) : budget `B(k) = 6 + 4k` ombres, plafonné à 80 par la parade de performance (§8),
+réparties en trois vagues égales à 20 s, 80 s et 140 s du début de la nuit ; points de vie d'une ombre
+`base × (20 + k) / 20`. Le type apparaît à partir de la nuit du tableau, en mélangeant ceux déjà ouverts à parts égales. **Nuits 1 à 5 : l'enjeu est de construire** ; dès la nuit 6, les Brutes cassent les torches et, dès la nuit 10, les Voiles éteignent les sources, donc un abri éclairé doit être défendu et rallumé : la nuit n'est jamais passive.
 
-| Région | Environnement et palette | Ennemis propres | Événement signature | Musique (candidate à écouter au jalon 1b) |
+**Boucle de partie (1 à 5 minutes)** : une **sortie** est une durée dans le noir bornée par l'huile : 150 s avec la
+lanterne de départ (285 s au niveau 3), que l'on dépense en nuit ou en caverne, puis retour à une lumière. Une sortie dure
+de 2,5 à 4,75 minutes, dans la fourchette de la porte 1 ; **la nuit entière (180 s) ne se passe dehors qu'avec une
+lanterne améliorée ou des lumières posées**, c'est la tension de « quand rentrer ». Le **jour** dure 600 s (10 min) : 420 s de jour et 180 s de nuit. Le temps ne s'écoule pas pendant les menus.
+
+**Boucle longue (semaines)** : les six Grands Feux (un par biome), les Ascensions (§6), les défis écrits (§6), le défi
+du jour, la série, les succès, la maison et le réseau de lumière qu'on a bâtis.
+
+**Économie, sans ambiguïté.** Il n'existe **aucune monnaie** : les « braises » des versions précédentes n'existent plus. Tout
+ce que le joueur possède est un objet de l'inventaire (36 emplacements ; piles de 64 pour les matériaux, outils non
+empilables). Poser un fil de lumière ne retarde aucune progression : la progression ne dépend d'aucun compteur
+d'expérience ; elle dépend d'**objets** (outils par palier) et de **découvertes** (§6). À la mort, le porteur perd son
+inventaire dans un **sac** laissé sur place 300 s ; il renaît au dernier lit ou foyer posé et peut reprendre son sac. Recettes de
+départ (toutes écrites dans `data/recettes.json`) :
+
+| Objet | Recette | Remarque |
+|---|---|---|
+| Planches | 1 bûche → 4 | |
+| Bâtons | 2 planches → 4 | |
+| Établi | 4 planches | nécessaire pour toute recette d'outil |
+| Four | 8 pierres | recette de départ ; cuit sable en verre, minerai en lingot, bûche en charbon de bois (1 → 1) |
+| Torche | 1 charbon + 1 bâton → 4 | rayon 4 m, pas de carburant |
+| Bocal d'huile | 3 résine → 1 | +60 unités ; un arbre résineux (1 sur 5 en forêt) donne 3 résine |
+| Pioche, hache, épée, arc (bois) | 3 planches + 2 bâtons (arc : + 2 laines) | palier 1, recettes de départ |
+| Mêmes outils (pierre) | 3 pierres + 2 bâtons | palier 2, déblocage |
+| Mêmes outils (fer) | 3 lingots de fer + 2 bâtons | palier 3, déblocage |
+| Mêmes outils (éclat) | 3 cristaux d'Éclat + 2 bâtons | palier 4, déblocage |
+| Phare | 4 lingots de fer + 2 charbons | rayon 8 m, consomme 1 charbon par 90 s de nuit ; déblocage |
+| Chaudière d'huile | 8 pierres + 4 résine + 1 lingot de fer | 2 résine → 1 bocal sans arbre résineux ; déblocage |
+| Lit | 3 planches + 3 laines | recette de départ ; pose le point de renaissance, ne saute pas la nuit |
+
+Sources : laine = mouton de la forêt et des falaises (1 à 2) ; résine = arbre résineux (forêt, 3), roseau gras (marais, 1),
+racine (cavernes, 2) ; **fer = veines rares en forêt (falaises basses) et abondantes en cavernes**, donc la forêt suffit
+pour le phare et les outils de fer. Les recettes de départ sont : planches, bâtons, établi, four, torche, bocal, lit, outils
+de bois ; **tout le reste est un déblocage (§6)**.
+
+**Sac de départ** : 4 torches, 1 bocal d'huile.
+
+## 4. Les 30 premières secondes et le tutoriel jouable
+
+Aucun texte avant la première action. 0 à 3 s : le porteur est déjà dans une clairière au petit matin, un arbre à 5 m, la
+main déjà levée ; seule une icône de souris, de stick ou de doigt montre où viser. 3 à 12 s : le premier bloc de bûche se
+casse (2 × 0,5 s sans outil), l'objet vole vers le porteur. 12 à 25 s : un établi se fabrique d'un geste (la recette est
+proposée dès qu'on a 4 planches) ; 25 à 30 s : première torche posée (du sac de départ), bruit de crépitement. Le tutoriel est la **première
+journée**, jouable ; la première nuit arrive à 7 min, avec deux Rôdeurs seulement. Mesure : temps avant la première
+action du joueur ≤ 3 s, relevé par le mode essai.
+
+## 5. Modes, rendez-vous, rétention
+
+- **Trois modes** : **Campagne** (un monde persistant par partie, graine choisie ou tirée, six Grands Feux à allumer) ;
+  **Monde sans fin** (même monde sans Grands Feux obligatoires, nuits qui montent, Ascension choisie) ; **Défi du jour**
+  (graine calculée sur la date UTC, **une sortie chronométrée de 4 minutes** avec un objectif chiffré, pour un retour quotidien court sur
+  téléphone).
+- **Série de jours sans pression** : +1 par jour où une sortie ou un défi est terminé ; **2 jours de grâce par semaine
+  glissante**, consommés tout seuls ; au-delà, la série retombe d'un palier (3, 7, 14, 30), jamais à zéro ; le record
+  reste affiché. Aucune notification, aucun message d'urgence.
+- **Graine de la semaine** (numéro de semaine ISO) : même monde pour tous.
+- **Classement, sans compte et sans donnée personnelle** : le score du défi du jour est un **code de partage** (graine,
+  journal des entrées, score) affiché en texte. Un **vérificateur intégré au jeu** rejoue le code localement (règles
+  déterministes, §8) et affiche « valide » ou « refusé » : un code modifié d'un octet est refusé. On compare ses codes
+  avec ses amis en les collant ; aucun serveur, aucun compte, aucun pseudonyme n'est collecté. Un classement public
+  n'existe pas dans cette version. **Voie facultative, jamais requise** (ajoutée seulement si l'utilisateur l'accepte,
+  « Points en attente ») : poster son code dans une issue du dépôt ; cela **expose le compte GitHub** de celui qui poste,
+  et le jeu le dit avant d'ouvrir l'issue.
+- **Objectif visible à tout instant** : le prochain palier (outil, Grand Feu, déblocage) et ce qu'il manque pour l'avoir.
+- **Succès (30)** : 8 de campagne, 8 de construction, 6 de lumière, 4 d'Ascension, 4 de maîtrise ; liste dans
+  `data/succes.json` avant le jalon 5a.
+
+**Pas de multijoueur ni de classement public dans cette version** (Rust, Valheim, Terraria et Palworld tirent une part de
+leur rétention du jeu à plusieurs) : cela demanderait un serveur, des comptes et des données personnelles, que la porte 5
+interdit ; il est remplacé par le défi du jour, la graine de la semaine et les codes de partage vérifiés. Un coopératif en
+écran partagé ou en échange de monde exporté est noté comme idée du jalon 7, non promise.
+
+## 6. Durée de vie : contenu listé, calcul avec taux d'échec, objectif 20 heures
+
+**Biomes (6)**, un Grand Feu par biome (le Grand Feu coûte 2 phares + 64 pierres + 8 lingots de fer, plus 8 cristaux d'Éclat pour les
+biomes 5 et 6 ; il éclaire 14 m et brûle à 16 par seconde) : 1 Forêt (arbres résineux, laine), 2 Marais (eau basse, roseaux, ombres qui glissent dans
+l'eau), 3 Falaises (roche, vent, abris rares, Rampants plus nombreux), 4 Cavernes (minerai de fer, noir permanent, Voiles),
+5 Glacier (premiers cristaux d'Éclat, ombres qui gèlent la lanterne : la capacité baisse de 60 pendant 30 s), 6 Cendres (lave, fer
+rouge). Un **boss de palier** garde chaque Grand Feu (6 boss, trois phases chacun) ; il n'est pas répétable avant la nuit
+suivante.
+
+**Déblocages (36)**, tous écrits, chacun avec sa condition de découverte (jamais un compteur) : 12 plans d'outils
+(3 paliers pierre, fer, éclat × pioche, hache, épée, arc), 6 plans de lumière (lanterne niveaux 1 à 3, phare, Grand Feu,
+fil), 6 plans de construction (porte, échelle, coffre, fenêtre, chaudière d'huile, pont), 6 biomes (ouverts par le boss du
+précédent), 4 règles (Ascension, monde sans fin, défi du jour, graine libre), 2 montures (planeur, barque). **Aucun
+déblocage ne coûte plus que le précédent plus un quart** ; le dernier demande un boss et une construction, jamais un
+grind : le test de données vérifie la monotonie.
+
+**Défis écrits (50, distincts)** : 6 nuits de boss + 12 cahiers de construction (« bâtir un pont de 40 m éclairé »,
+« tenir 3 nuits avec 0 torche ») + 14 expéditions de 4 minutes avec objectif chiffré dans un biome + 10 nuits à règle
+imposée (pas d'épée, pas de phare…) + 8 collections. **Les Ascensions ne sont pas comptées parmi les 50** : elles
+forment un mode à part (8 niveaux : l'Ascension `a` ajoute `a` règles écrites qui s'empilent ; un monde neuf, un sac garni
+d'outils du palier choisi, 45 min de préparation puis la nuit du boss de ce palier, tirée par la graine). Test : 50 entrées de `data/defis.json` distinctes, chacune avec un objectif chiffré.
+
+**Calcul de la durée** (minutes ; le chiffre « minutes nominales » est une cible de conception, le taux d'échec est une
+cible : **aucune partie n'a encore été jouée ni simulée**). Une reprise après échec coûte les minutes de la colonne
+« reprise ». Durée attendue d'un palier = nominal + reprise × p/(1−p), où p est la probabilité d'échec.
+
+| Palier de campagne | Nominal | p d'échec du boss | Reprise | Attendue |
 |---|---|---|---|---|
-| 1 Forêt | troncs serrés, brume bleue | ombres simples, rôdeurs | procession | « Dark Forest Theme » (cynicmusic, CC0) https://opengameart.org/content/dark-forest-theme |
-| 2 Marais | eau basse, lueurs vertes | ombres qui glissent dans l'eau | brume épaisse | « Swamp Theme Loop » (beardalaxy, CC0) https://opengameart.org/content/swamp-theme-loop |
-| 3 Cimetière | stèles, lueur pâle | revenants (se relèvent une fois) | cloche (étourdit le cône 1 s) | « Haunted Graveyard » (tamesu, CC0) https://opengameart.org/content/haunted-graveyard |
-| 4 Falaises | roche, vent, abris rares | ombres volantes | rafales (poussent le porteur) | « Winter Wind » (wipics, CC0) https://opengameart.org/content/winter-wind (nappe de vent) ; « Battle! (Rocky Cliffs) » (umplix, CC0) https://opengameart.org/content/battle-rocky-cliffs sert de couche de tension |
-| 5 Ruines | murs bas, braises au sol | ombres blindées (cône de côté) | effondrement d'un abri | « Ruined City Theme » (cleytonkauffman, CC0) https://opengameart.org/content/ruined-city-theme ; repli « Village Ruins » (isaiah658, CC0) https://opengameart.org/content/village-ruins |
-| 6 Glacier | glace, aurore froide | ombres qui gèlent le rayon | pluie de cendres | « Icy Realm - (Seven and Eight) » (cynicmusic, CC0) https://opengameart.org/content/icy-realm-seven-and-eight ; repli « Fields of Ice » (jonathan-so, CC0) https://opengameart.org/content/fields-of-ice |
+| 1 Forêt | 70 | 0,15 | 25 | 74,4 |
+| 2 Marais | 80 | 0,25 | 25 | 88,3 |
+| 3 Falaises | 85 | 0,30 | 30 | 97,9 |
+| 4 Cavernes | 90 | 0,35 | 30 | 106,2 |
+| 5 Glacier | 95 | 0,40 | 35 | 118,3 |
+| 6 Cendres | 100 | 0,45 | 35 | 128,6 |
+| Total campagne | | | | 613,7 min = 10,2 h |
 
-Les six pistes sont choisies et leur licence est lue sur la page de chacune le 08/12/2026 (mention « CC0 » présente sur les
-six pages ; la recherche était filtrée sur la licence CC0). **Ce qui n'a pas pu être fait ici : les écouter** (aucune sortie
-audio sur le serveur) ; la tâche « Étude » du jalon 0a les fait écouter sur le Mac, et l'utilisateur les valide au jalon 1b
-(`jeux/valides.txt`). Une piste refusée à l'écoute est remplacée par son repli, ou par une autre piste CC0 d'artiste
-identifié (Kenney « Music Jingles » pour les jingles) ; **couche de boss** : « Boss Battle Music » (subspaceaudio, CC0)
-https://opengameart.org/content/boss-battle-music ; **couche de percussion** (vague 3 et plus) : « Battle! (Rocky Cliffs) »
-(CC0). « Battle Theme A » (cynicmusic) est écartée : sa page cite plusieurs licences (CC-BY, CC-BY-SA, CC0), donc ambiguë. Un
-repli CC0 par région (« Creepy Forest (F) » est écartée pour la même raison : CC0 et OGA-BY) reste à choisir à l'écoute sur le Mac ; **aucune musique n'est synthétisée par script** : l'ambiance vient de
-vraies compositions. Aucune piste n'entre dans le jeu sans titre, auteur, lien et licence dans `CREDITS.md`.
+Défis : 50 × 9 min nominales avec p = 0,30 par tentative, soit 50 × 9 / 0,70 = 643 min = 10,7 h. Ascensions : 8 niveaux de
+45 min nominales avec p = 0,10 × `a` : somme de 45/(1−0,1a) pour a = 1 à 8 = 823 min = 13,7 h. **Total attendu : 34,7 h.**
 
-## 5. Éthique
+**Sensibilité** (les mêmes calculs avec tous les taux d'échec ×0,5, un joueur très fort) : campagne 9,3 h, défis 8,8 h,
+Ascensions 7,9 h : **26,0 h, au-dessus de 20 h avec 30 % de marge** ; avec tous les taux ×1,5 (joueur lent, **p borné à 0,9** : les Ascensions 7 et 8 sont calculées à 0,9 et non à 1,05 et 1,2) : 12,1 + 13,6 +
+30,7 = 56,4 h. Aucune nuit rejouée à l'identique n'est comptée : les Ascensions changent les règles et le monde, les défis
+sont tous distincts. Les 20 heures sont **une cible** : la porte 3 exige que le test de progression simulée mesure ce total
+(parties à graines fixes, 1 000 par stratégie) et publie l'écart ; si le total mesuré passe sous 22 h, le jalon n'est pas clos.
 
-Interdits : argent réel, énergie ou attente forcée, fausse urgence, publicité, collecte de données personnelles.
+**Courbe de déblocage** (cible, temps de jeu cumulé jusqu'au k-ième déblocage) : 1 à 6 en 40 min, 7 à 18 en 3 h, 19 à 30
+en 8 h, 31 à 36 en 14 h ; le plus long intervalle sans nouveau déblocage est de 90 min.
 
-## 5 bis. Accessibilité (porte 4)
+## 7. Sauvegarde
 
-- Contraste d'au moins 4,5:1 pour chaque texte et chaque icône d'interface, en thème clair et en thème sombre des menus, vérifié
-  par un test sur les couleurs du thème et par la vérification du Mac.
-- **L'information ne passe jamais par la couleur seule** : chacune des six marques de carte a une forme d'icône et un nom
-  écrit (flamme, givre, vent, orage, floraison, os) en plus de sa teinte ; les abris sont signalés par un contour en plus de la lueur.
-- **Mouvement réduit** (`prefers-reduced-motion` relayé par `JavaScriptBridge`, option dans les menus) : plus de tremblement de
-  caméra, brume et particules réduites de moitié, aucun clignotement au-dessus de 3 Hz.
-- **Pause** à tout moment (touche, bouton, perte de focus de la page), tous les sons coupés ; reprise en un geste.
-- **Tactile** : à gauche un joystick virtuel de déplacement ; à droite une zone de visée qui oriente le cône par glisser ; le
-  bouton d'Éclat est un grand bouton (au moins 64 px) sous le pouce droit, **tenu** pendant la visée. Option « visée assistée » :
-  le cône se tourne seul vers l'ombre la plus proche dans 120°, ce qui laisse un seul pouce pour viser à qui ne peut pas
-  tenir deux commandes ; l'assistance est notée dans le code de partage et séparée au classement.
-- Français et anglais dès la première version ; taille du texte réglable (100, 125, 150 %).
+Le monde est la **graine plus la liste des blocs modifiés par chunk** (jamais le monde entier) : dossier `user://` de
+Godot, persistant dans le navigateur (stockage local du navigateur, sans réseau). Format versionné par un entier
+`version` en tête ; chaque changement de format a une fonction de migration et un test qui charge une sauvegarde de
+chaque version précédente. **Export et import** en un texte compressé. Une mise à jour n'efface jamais une sauvegarde ; un test
+vérifie qu'une sauvegarde corrompue est refusée sans écraser la précédente (deux emplacements en alternance).
 
-## 5 ter. Chargement et hors ligne (porte 4)
+## 8. Risques et parades
 
-Un export web de Godot dépasse 2 s à froid : la porte 4 (« chargement initial sous 2 secondes ») ne peut pas être tenue
-au premier chargement. **Dérogation demandée (Q-602)** : premier chargement à froid de 15 s au plus sur une connexion 4G
-rapide, avec un écran de chargement qui joue déjà (la lanterne s'allume et suit le pointeur) ; les chargements suivants sous 2 s
-depuis le cache d'un service worker, et le jeu est jouable hors ligne après la première visite. Mesure au jalon 0a : taille compressée
-(brotli) du `.wasm` et du `.pck`, relevée sur le Mac et écrite dans l'issue ; **cible : moteur et données de jeu de
-25 Mo compressés au plus pour la première nuit**, les autres régions se téléchargent à l'entrée de la région. Sans réponse de l'utilisateur,
-les mesures décident et le plan est mis à jour.
+Ces risques sont **non levés** ; aucun prototype n'existe. Ils sont mesurés dans l'ordre aux jalons 0b, 0c et 0d.
 
-## 6. Immersion, rendu, art, son, performance
+**R1. Export web sans threads (Q-610, non tranchée).** `Zylann/godot_voxel` (MIT, version 1.7 du 20/08/2026, poussée le
+11/12/2026) est un module C++ : il demande un moteur reconstruit. Sa documentation dit qu'il fonctionne « sur les
+plateformes où les threads sont disponibles », que les threads « peuvent ne pas marcher » dans tous les navigateurs, et
+que l'export web demande de compiler soi-même avec Emscripten à la version exacte du modèle d'export de Godot ; les
+archives de la version 1.7 ne contiennent aucun modèle web. La méthode exige un export web par la CI. Parades, dans l'ordre :
+(a) **jalon 0b** : construire le moteur avec le module pour le web, sans threads, dans la CI, et charger un monde de
+16 × 16 chunks ; (b) forcer un seul thread dans les réglages du module et couper la génération en tranches ; (c) si (a)
+ou (b) échoue : **Plan B nommé « Blocs maison »**, un mailleur de chunks écrit pour le jeu en GDScript (`ArrayMesh` par
+chunk de 16 × 16 × 16, faces masquées entre blocs pleins, un chunk reconstruit par image sous 2 ms), sans module ni
+thread ; `Godot-by-Farber/godotcraft` (MIT) et `Godot-Templates/Godotcraft` (MIT), non essayés, servent de lecture. Le
+plan B coûte environ 8 passages de plus et renonce aux mondes à distance de vue longue.
 
-**Rendu** : moteur de rendu **Compatibilité** (le seul des trois rendus de Godot 4 que l'export web accepte, avec ou sans threads). Donc : brouillard de profondeur
-(`Environment.fog`) et non volumétrique, `CPUParticles3D` pour braises et brume, une seule lumière avec ombres (la
-lanterne, ombre à 1 024 px), les autres lumières sans ombre ni plus de 4 visibles.
+**R2. Chargement (Q-609, non tranchée).** Un export web de Godot avec module dépasse très probablement 2 s à froid ;
+aucune taille n'est mesurée. Parades : écran de chargement qui joue déjà (la lanterne s'allume) ; génération progressive
+(3 × 3 chunks avant de laisser jouer, le reste par tranches) ; service worker pour les visites suivantes sous 2 s ;
+mesure de la taille compressée du `.wasm` et du `.pck` au jalon 0a. **Plan B nommé « Moteur allégé »** : templates
+d'export construits par la CI avec les modules inutiles désactivés. La dérogation « 15 s au premier chargement à froid » est une
+demande à l'utilisateur, pas une décision (« Points en attente »).
 
-**Ennemis** : 150 au plus à l'écran, dans un `MultiMeshInstance3D` ; l'animation est un balancement dans le shader de
-sommets (sinus décalé par instance), sans squelette ni texture d'animation, ce qui convient à des **ombres sans membres** ;
-les ennemis à membres (rôdeurs, revenants, boss) ont un squelette et des animations réelles (Quaternius ou Kenney, CC0),
-au plus 12 à l'écran. Repli mesuré : sous 45 images par seconde pendant 5 s, ombres coupées, puis plafond à 80 ennemis.
+**R3. Performance (60 images par seconde sur téléphone d'entrée de gamme, §10).** Budgets de départ (cibles) : au plus
+300 appels de dessin ; distance de vue de 6 chunks (96 m) sur ordinateur, 3 chunks (48 m) sur téléphone ; 80 ombres au
+plus à l'écran (tout `MultiMeshInstance3D`) ; maillage d'un chunk sous 2 ms par image. **Seuil d'étranglement mesuré**
+(processeur ralenti ×6 dans les outils du navigateur, en attendant un vrai téléphone, Q-601) : sous 45 i/s pendant 5 s,
+ombres coupées, plafond 50 puis 30 ombres, distance de vue réduite. **Ce qui reste amusant au plancher de 30 ombres** :
+la nuit est conduite par les types, pas par le nombre ; 30 Brutes qui cassent les blocs et des Rampants qui contournent
+les lumières tiennent la tension, ce que le jalon 0e vérifie par une partie mesurée avant tout habillage.
 
-**Porteur** : modèle **squelettique** avec animations de marche, de course, de coup reçu et de lanterne levée, cherché d'abord
-chez Kenney (« Animated Characters », CC0) puis Quaternius (CC0), licence lue sur la page avant ajout ; si aucun modèle
-convient dans le noir, le porteur est modélisé pour le jeu avec un squelette réel (importé de Blender), jamais un balancement de shader.
-**Éclairage** : la lanterne est l'unique lumière à ombre (1 024 px) ; troncs et abris reçoivent en plus jusqu'à 8
-`OmniLight3D` sans ombre (braises au sol, lueurs d'abri), plus un éclairage cuit (`LightmapGI`) pour les décors fixes de
-chaque région, mesuré en images par seconde au jalon 0b.
+**R4. Déterminisme entre la CI et le web.** Les règles (casse, fabrication, huile, lumière, apparitions, dégâts, cycle)
+et la **génération du terrain** n'utilisent que des entiers (positions en millimètres, temps en images fixes de 1/60 s,
+bruit par hachage entier et interpolation entière) : aucun flottant dans `scripts/rules/`. Un test rejoue 1 000 parties
+enregistrées et compare le hachage de l'état final entre Godot sans écran (CI) et l'export web (Mac). **Plan B nommé
+« Règles seules »** : si le hachage diffère à cause du porteur (physique, navigation), les règles sont rejouées dans un
+module sans moteur physique, le porteur ne compte que par ses entrées ; sinon le défi du jour est limité au
+vérificateur intégré (§5), sans comparaison entre plateformes.
 
-**Direction artistique** : palette braise #FF7A1A, ambre #FFC266, nuit #0B0F1A, brume #1B2A3A ; formes low-poly de Kenney
-(Nature Kit, Graveyard Kit, Survival Kit) teintées ; ennemis dessinés pour le jeu (formes simples, yeux ambre).
-**Lisibilité dans le noir, critère chiffré** : sur la capture « en jeu », le contraste de luminance entre une ombre et le sol
-derrière elle est d'au moins 3:1 (mesuré en pixels) et le cône reste distinct du sol à 8 m ; la capture est mise à côté d'une
-capture de Halls of Torment et de Deep Rock Galactic: Survivor, prises sur le Mac, avant le jalon 1a.
-**Capture de contrôle avant le jalon 1a** : une scène d'essai (arbres Kenney, lumière, brume) en 390 × 844 et 1440 × 900 ;
-si le style ne lit pas dans le noir, bascule vers Quaternius (CC0) pour les modèles.
+**R5. Rendu Compatibilité** (le seul rendu que l'export web accepte) : brouillard de profondeur (pas volumétrique),
+`CPUParticles3D`, **une seule lumière avec ombres** (la lanterne ; ombre à 1 024 px), les autres lumières sans ombre ; la
+lumière des torches et phares est portée par une **lumière propagée dans les blocs** (valeur de 0 à 15 par bloc, calculée
+à la pose, teinte dans le maillage) plutôt que par des lumières dynamiques. Capture de contrôle avant le jalon 1a.
 
-**Son** : effets Kenney « Impact Sounds », « Interface Sounds » et « RPG Audio » (CC0), un par action : coup de cône,
-brûlure d'ombre, Éclat (début, boucle, fin), braise ramassée, carte choisie, fusion, niveau, dégât reçu, boss, fin de
-nuit. **Musique adaptative** : une base (nappe) par région plus deux couches (percussion à partir de la vague 3, boss)
-mélangées par `AudioStreamSynchronized`, donc la musique suit la tension. Chaque morceau CC0 d'OpenGameArt est inscrit
-dans `CREDITS.md` (titre, auteur, lien, licence) **avant** d'être ajouté ; aucun morceau n'est cité ici tant qu'il n'a
-pas été écouté et sa licence lue sur sa page.
+**R6. Caméra et commandes en portrait (390 × 844).** Caméra à la troisième personne, 6 m derrière le porteur à
+hauteur 2,5 m ; visibilité d'une ombre à 10 m et du contour ambre vérifiée par capture (« Points en attente »).
 
-**Commandes** : clavier-souris, manette, tactile (joystick virtuel à gauche, zone de visée à droite, bouton Éclat),
-portrait et paysage.
+## 9. Équilibrage et simulation (porte 2)
 
-## 7. Bases libres (sorties brutes de l'API GitHub, 08/12/2026)
+Parties simulées sans écran, graines fixes, 1 000 par stratégie (stratégies : hasard, minerai d'abord, lumière d'abord,
+équilibrée). Prouver : la stratégie équilibrée bat le hasard d'au moins 3 paliers de campagne en moyenne ; aucune
+stratégie ne gagne toujours ; chaque partie finit ; le taux d'échec des boss est mesuré et remplace les taux du §6.
+**Variété** : au moins 90 % de mondes distincts sur 1 000 graines (comparaison du profil de hauteurs et des gisements).
 
-| Base | spdx_id | pushed_at | archived | Apport au genre | Décision |
-|---|---|---|---|---|---|
-| KenneyNL/Starter-Kit-3D-Platformer | MIT | 2026-03-12 | false | contrôleur, sons, particules, assets | Assets et réglages de contrôleur seulement (pas de horde ni de vue du dessus) |
-| KenneyNL/Starter-Kit-FPS | MIT | 2026-03-12 | false | ennemis, projectiles | Étudiée pour la structure des ennemis, non retenue |
-| ramokz/phantom-camera | MIT | 2026-12-06 | false | caméra à suivi doux | Retenue |
-| Maaack/Godot-Game-Template | MIT | 2026-12-04 | false | menus, options, pause, crédits | Retenue |
-| godot-gdunit-labs/gdUnit4 | MIT | 2026-12-07 | false | tests sans écran | Retenue |
-| abarichello/godot-ci | MIT | 2026-10-20 | false | export web | Retenue |
-| godotengine/godot-demo-projects | MIT | 2026-11-25 | false | références de rendu et d'instances | Référence |
-| gdquest-demos/godot-4-3D-Characters | NOASSERTION | 2026-11-12 | false | personnages | Écartée (licence indéterminée) |
+## 10. Accessibilité, éthique, chargement (portes 4 et 5)
 
-**Recherche de bases de horde et de vue du dessus sous Godot (08/12/2026)** : `github_quotidien.py recherche search/repositories`
-(`topic:godot topic:survivors-like`, `topic:godot4 survivors`, `topic:godot topic:roguelike topic:3d license:mit`) ; sorties brutes dans
-`docs/sources/github_depots_2026-12-08.json`. Candidats sous licence MIT, non archivés, poussés depuis moins de 5 mois :
+- **Éthique** : aucun argent réel, aucun butin payant, aucune énergie ni attente forcée, aucune fausse urgence,
+  aucune publicité, aucune collecte de donnée personnelle, aucun compte.
+- Contraste d'au moins 4,5:1 pour chaque texte et icône, thèmes clair et sombre des menus, vérifié par test sur les couleurs.
+- **Aucune information par la couleur seule** : chaque matière et chaque ombre a une forme d'icône et un nom écrit ;
+  les ombres ont un contour, les zones éclairées une bordure de bloc.
+- **Mouvement réduit** (`prefers-reduced-motion` relayé par `JavaScriptBridge` et option) : pas de tremblement de caméra,
+  particules réduites de moitié, aucun clignotement au-dessus de 3 Hz. **Pause** à tout moment (touche, bouton, perte de focus).
+- **Tactile** : joystick virtuel à gauche, glisser à droite pour tourner la caméra, boutons « casser » et « poser » d'au
+  moins 64 px sous le pouce droit, barre de six emplacements ; option « casse assistée » (le bloc visé est cassé tant
+  que le bouton est tenu).
+- Français et anglais dès la première version, taille du texte réglable (100, 125, 150 %), hors ligne après la première visite.
 
-| Candidat | spdx_id | Étoiles | Poussé | Ce qu'il apporte | Décision |
-|---|---|---|---|---|---|
-| Mocas-12/no-survivor-game | MIT | 35 | 2026-11-09 | survivor Godot 4 exporté pour le web (démo jouable en ligne), 54 cartes, mode sans fin, tests automatiques (632 assertions), 115 fichiers .tscn et .gd ; 2D en vaisseaux | Étude de structure (export web, cartes, pause, tactile) ; mise en garde : son README annonce environ 77 Mo de données plus 40 Mo de moteur au premier chargement, contre notre cible de chargement sous 2 s (porte 4), donc nous mesurons notre export avant de copier une habitude |
-| skytek-dotcom/godot-4-survivors-like-workbooks | MIT (art dans LICENSE-ART.md) | 0 | 2026-11-04 | projets finis pour 11 chapitres de deux cours de survivors-like, 292 fichiers | Référence d'écriture de la horde ; licence de l'art lue fichier par fichier avant tout emprunt |
-| Unwin41/shiftborn | MIT | 0 | 2026-11-08 | survivors-like Godot 4.7 avec CI, tests, CREDITS.md | Référence de la CI et des tests gdUnit4 |
-| wnsrn3436/open-game-works-game-iso-survivors | NOASSERTION | 0 | 2026-11-09 | horde isométrique 3D (564 fichiers) | Écarté : licence indéterminée |
+## 11. Immersion : décors, musique, son
 
-Aucune de ces bases n'est une horde 3D vue du dessus sous licence claire et prête à reprendre : la horde 3D reste écrite pour le jeu à partir
-des exemples officiels d'instances de `godot-demo-projects`. **Essai réel de trois démos, avant tout code** (méthode, issue
-« Conception ») : impossible depuis le serveur (aucun navigateur, aucun moteur) ; la tâche « Étude » de l'issue de conception, sur
-le Mac, essaie la démo en ligne de no-survivor-game, `Starter-Kit-3D-Platformer` et une démo 3D de `godot-demo-projects`, et note
-dans l'issue ce qui a été ressenti. **Exception écrite à la porte 0 « partir d'une base » (Q-603, à faire accepter par l'utilisateur)** : le cœur du jeu (cône, occlusion
-par les troncs, relais) n'existe dans aucune base libre trouvée ; sont repris : le menu, les options et la pause (Maaack/Godot-Game-Template), la caméra
-(phantom-camera), les tests (gdUnit4), l'export (godot-ci), les assets (Kenney, Quaternius) ; la horde et les règles sont écrites
-pour le jeu. **Le dossier ne passe pas à la porte 2 sans cette note** ; la méthode demande l'essai
-avant le choix, donc le choix de la base de la horde reste ouvert jusqu'à elle (décision actée par une PR de plan).
+**Décors** : les modèles viennent des kits Kenney (Nature Kit, Survival Kit, Graveyard Kit) et Quaternius, à licence
+vérifiée page par page avant ajout ; les blocs eux-mêmes sont des textures de 16 × 16 créées pour le jeu (palette braise
+#FF7A1A, ambre #FFC266, nuit #0B0F1A, brume #1B2A3A). Les ombres sont dessinées pour le jeu : formes simples, yeux ambre.
 
-## 8. Écart avec la porte 6
+**Musique : candidates non écoutées, aucune n'est choisie.** Elles sont listées avec lien et licence dans `CREDITS.md`
+(sans tenir pour acquis le choix) : Forêt (« Dark Forest Theme », cynicmusic), Marais (« Swamp Theme Loop », beardalaxy), Falaises (« Winter
+Wind », wipics, nappe de vent), Cavernes (« Haunted Graveyard », tamesu), Glacier (« Icy Realm - (Seven and Eight) », cynicmusic), Cendres (« Ruined
+City Theme », cleytonkauffman), couche de boss (« Boss Battle Music », subspaceaudio), couche de tension (« Battle! (Rocky Cliffs) », umplix, pour toutes les
+régions à partir de la vague 3 : **un seul rôle**, la couche de percussion globale, jamais une musique de biome). La mention CC0 de chaque page a été
+relue le 15/12/2026 ; **personne ne les a écoutées**, y compris pour la tenue en boucle. La musique s'adapte
+par `AudioStreamSynchronized` (nappe de biome + couche de tension + couche de boss). Une piste refusée à l'écoute est
+remplacée par une autre piste CC0 d'auteur identifié ; aucune musique n'est synthétisée par script ; aucune piste
+n'entre dans le jeu sans titre, auteur, lien et licence dans `CREDITS.md`.
 
-Jeu Godot exporté par la CI GitHub : la section « Un seul grand jeu, avec Godot 4 » de la méthode prévaut sur « HTML/CSS/JS
-sans construction ». Le contrat de partie (`data-action="commencer"`, `jouer`, `rejouer`, `data-etat="fin"`) est posé
-en mode `?essai=1` par `JavaScriptBridge` (méthode, « Contrat d'essai »).
+**Son** : effets Kenney (Impact Sounds, Interface Sounds, RPG Audio, CC0 à relire) : un son par action (casse par
+matière, pose, fabrication, coup, ombre brûlée, torche, phare, boss, fin de nuit).
 
-## 9. Qualité et couverture (hors chemin critique)
+## 12. Bases libres (licences relues sur l'API GitHub le 15/12/2026)
 
-Règles pures dans `scripts/rules/*.gd`. **Chemin critique** : un test gdUnit4 (`tests/test_couverture_fonctions.gd`) liste par
-réflexion chaque fonction publique de `scripts/rules/` et exige un test qui la nomme (couverture de fonctions) ; il est
-posé au jalon 0a. **Hors chemin critique** : `tools/couverture.py` (un compteur par ligne dans une copie, gdUnit4 sans
-écran, échec sous 100 %), avec ses propres tests (`tests/test_couverture.py` : un script dont une ligne n'est pas
-couverte doit échouer), livré au jalon 0c ; tant qu'il n'est pas validé, le README ne promet que la couverture de
-fonctions. Autres contrôles : `gdlint`, `gdformat --check`, intégrité des données, parties simulées (1 000 par
-stratégie), rejeu identique à graine égale, clés de traduction identiques FR/EN, export web sans threads.
+| Base | spdx_id | Apport | Décision |
+|---|---|---|---|
+| Zylann/godot_voxel | MIT | monde de blocs modifiable, maillage par chunks, génération | **Envisagée**, soumise aux risques R1 et R2 ; essai au jalon 0b |
+| Godot-by-Farber/godotcraft | MIT | exemple de monde de blocs en Godot | Lecture, plan B « Blocs maison » |
+| Godot-Templates/Godotcraft | MIT | exemple de monde de blocs en Godot | Lecture, plan B « Blocs maison » |
+| KenneyNL/Starter-Kit-3D-Platformer | MIT | contrôleur, sons, particules | Assets et réglages seulement |
+| ramokz/phantom-camera | MIT | caméra à suivi doux | Retenue |
+| Maaack/Godot-Game-Template | MIT | menus, options, pause, crédits | Retenue |
+| godot-gdunit-labs/gdUnit4 | MIT | tests sans écran | Retenue |
+| abarichello/godot-ci | MIT | export web par la CI | Retenue |
+| godotengine/godot, godot-demo-projects | MIT | moteur, références | Retenue |
 
-## 10. Jalons (chacun jouable ou vérifiable ; durées en passages de travail)
+Aucune base n'est un jeu de survie et fabrication complet prêt à reprendre sous licence claire : le cœur (lumière
+propagée, ombres, fil de lumière) est écrit pour le jeu, sur le monde de blocs d'une base. **Les démos des bases n'ont pas
+été jouées** (aucun navigateur ni moteur sur le serveur) : l'essai de trois démos, avec le ressenti noté dans l'issue,
+est une tâche du Mac avant tout choix définitif de la base.
 
-Correspondance avec les jalons de la méthode : 0a à 0c = prototype (porte 2) ; 1a à 1c = jalon 1 ; 2 = jalon 2 ; 3 à 5 =
-jalon 3 ; 6 = jalon 4 ; 7 = jalon 5.
+## 13. Écart avec la porte 6
 
-- **0a Squelette et CI** (4 passages) : projet Godot, CI (gdlint, gdformat, gdUnit4 sans écran), couverture de fonctions,
-  essai des démos sur le Mac, capture de contrôle du style.
-- **0b Prototype en formes simples** (6 passages) : porteur, cône orienté, Éclat, ombres, braises, une carte parmi trois ;
-  **horde mesurée sur l'export web dès ce jalon** : 150 ennemis en `MultiMeshInstance3D`, collisions par grille spatiale
-  (cellules de 2 m, aucun moteur physique pour les ombres), occlusion par les troncs calculée sur cercles (test d'angle
-  et de distance contre les troncs de la cellule, jamais de rayon physique) ; images par seconde mesurées sur le Mac
-  (390 × 844 et 1440 × 900) **et sous un étranglement du processeur de 6 fois (outils de développement du navigateur du Mac),
-  qui sert d'appareil d'entrée de gamme tant que l'utilisateur ne donne pas un vrai téléphone (Q-601)** ; critère : 60 images par
-  seconde avec l'étranglement et 150 ennemis (porte 4), sinon le plafond du §6 baisse (80, puis 50, puis 30 ennemis) et
-  le plan est mis à jour.
-- **0c Simulation et équilibrage** (5 passages) : 1 000 parties par stratégie, variété des graines, instrumenteur de
-  couverture par ligne.
-- **1a Première nuit habillée** (5 passages) : forêt, personnage, caméra, ciel, brouillard, lumière.
-- **1b Son, menus, textes** (5 passages) : musique, effets, menus, pause, français et anglais.
-- **1c Tactile et export** (4 passages) : joystick, portrait/paysage, export web sans threads, GitHub Pages, mode essai.
-- **2 Boucle de nuit complète et relais** (19 passages, dont 4 pour les relais et les rongeuses) : quatre vagues, fin de nuit, boss de la région 1 (5 passages, chaque phase a son comportement, son équilibrage et
-  sa musique).
-- **3 Foyer et sauvegarde** (8 passages) : braises gardées, 10 déblocages, sauvegarde versionnée, export, import, migration.
-- **4 Régions 2 et 3** (20, dont 2 boss à 5 passages) ; **5 Régions 4 à 6** (29, dont 3 boss à 5 passages) ; **6a Lanternes et épreuves** (10) ; **6b Veilles empilables** (8) ;
-  **6c Défi du jour, série, graine de la semaine, code de partage vérifié par rejeu** (8) ; **6d Classement hebdomadaire
-  par workflow de rejeu** (6) ; **6e Succès (30) et défis d'événement (14)** (8) ; **6f Nuit sans fin et variété des graines** (8) ;
-  **7 Finition** (8). Les jalons 6a à 6f valent ensemble 48 passages au lieu des 12 d'avant, jugés irréalistes.
+Jeu Godot exporté par la CI : la section « Un seul grand jeu, avec Godot 4 » de la méthode prévaut sur « HTML/CSS/JS
+sans construction ». Le contrat de partie (`data-action="commencer"`, `jouer`, `rejouer`, `data-etat="fin"`) est posé en
+mode `?essai=1` par `JavaScriptBridge`. **Couverture** : un test gdUnit4 liste par réflexion chaque fonction publique de
+`scripts/rules/` et exige un test qui la nomme (posé au jalon 0a) ; `tools/couverture.py` (compteur par ligne,
+échec sous 100 %, avec ses propres tests) est livré au jalon 0f ; tant qu'il n'est pas validé, le README ne promet que
+la couverture de fonctions.
 
-Un jalon n'est pas annoncé et le suivant ne commence pas avec un défaut ouvert. Seul l'utilisateur valide un jalon
-(`jeux/valides.txt`).
+## 14. Jalons (petits, jouables ou vérifiables ; durées en passages de travail)
 
-## 11. Circuit
+Correspondance avec la méthode : 0a à 0f = prototype (porte 2) ; 1a à 1c = jalon 1 ; 2a à 2d = jalon 2 ; 3a à 4c = jalon 3 ;
+5a à 5e = jalon 4 ; 6 = jalon 5. **Le prototype en formes simples précède tout habillage.**
 
-Plan par jalon (`docs/plans/jalon-<n>.md`) relu par Opus, une tâche du plan par PR, 8/10 exigé, aucune décision de
-conception en codant.
+- **0a Squelette et CI** (3) : projet Godot, CI (gdlint, gdformat, gdUnit4 sans écran), couverture de fonctions, tailles d'export mesurées (R2).
+- **0b Monde de blocs sans threads** (4) : essai de R1 (a), (b), puis décision plan B notée dans une PR de plan ; monde de 16 × 16 chunks en cubes gris.
+- **0c Règles entières et rejeu** (3) : terrain par hachage entier, 1 000 parties rejouées, hachage CI contre web (R4).
+- **0d Casser, poser, fabriquer** (4) : cubes seuls ; récolter, établi, outils de bois et de pierre, inventaire.
+- **0e Nuit et lumière** (4) : jour et nuit, torche, lanterne, huile, Rôdeurs, brûlure ; partie mesurée à 30 ombres (R3).
+- **0f Simulation** (4) : 1 000 parties par stratégie, variété des graines, `tools/couverture.py`.
+- **1a Première journée habillée** (4) : forêt, personnage, caméra, ciel, brouillard, lumière propagée.
+- **1b Son, menus, textes** (4) : musique (choisie à l'écoute), effets, menus, pause, FR et EN.
+- **1c Tactile et export** (4) : joystick, portrait et paysage, export web, GitHub Pages, mode essai.
+- **2a Fer et phare** (4) : fer, four, lingots, outils de fer, phare, fil de lumière.
+- **2b Rampants et Brutes** (3) : deux types d'ombres, avertissements, test de 0,8 s.
+- **2c Sauvegarde versionnée** (4) : graine plus blocs modifiés, export, import, migration, deux emplacements.
+- **2d Boss et Grand Feu de la forêt** (5) : trois phases, musique de boss, Grand Feu, première fin de palier.
+- **3a Marais** (4) ; **3b Falaises** (4) ; **3c Cavernes et Voiles** (5) ; **3d Glacier** (4) ; **3e Cendres** (4) ; chacun avec son boss, son Grand Feu et ses déblocages.
+- **4a Lanternes et plans de construction** (4) ; **4b Mode sans fin et Ascensions** (5) ; **4c Défi du jour, série, code de partage, vérificateur** (5).
+- **5a Succès (30)** (3) ; **5b Défis (50)** (5) ; **5c Équilibrage mesuré, taux d'échec réels** (4) ; **5d Accessibilité complète** (3) ; **5e Finition de la musique** (3).
+- **6 Finition et captures** (4).
+
+Total : 107 passages (somme des jalons ci-dessus). Un jalon n'est pas annoncé et le suivant ne commence pas avec un
+défaut ouvert. Seul l'utilisateur valide un jalon (`jeux/valides.txt`).
+
+## 15. Points en attente (ne se font pas ici)
+
+Classement : **U** = utilisateur ; **M** = Mac.
+
+| Point | Qui | Pourquoi |
+|---|---|---|
+| Captures de contrôle du style, 390 × 844 et 1440 × 900, comparées à Valheim et Terraria | M | aucun rendu possible sur le serveur |
+| Écoute des musiques candidates, tenue en boucle | M | aucune sortie audio |
+| Validation de la musique et des visuels | U | `jeux/valides.txt` |
+| Essai de trois démos des bases et ressenti noté dans l'issue | M | aucun moteur ni navigateur |
+| Essai du moteur `godot_voxel` en export web sans threads (R1) | M | construction à lancer sur la CI et mesure au navigateur |
+| Décision si R1 échoue : passer au plan B « Blocs maison » | U | choix de périmètre |
+| Taille et temps de chargement (R2), dérogation 15 s à froid (Q-609) | U | décision ; mesure : M |
+| Téléphone d'entrée de gamme réel (Q-601) | U | à fournir |
+| Classements CrazyGames, App Store, Google Play, et au moins 10 retours négatifs sourcés par titre | M | sources illisibles ou vides d'ici |
+| Recherche d'originalité (Steam, Poki, GitHub) pour un jeu équivalent | M | la recherche Steam est bloquée par le garde-fou d'ici |
+| Noms : marques, App Store, Google Play pour « Cinderwick » | M | non consultables d'ici |
+| Classement public par issue GitHub (expose le compte) | U | accord requis |
+| Jugement humain sur les 4 types d'ombres lisibles dans le noir (vision) | U | jugement visuel |
+
+## 16. Circuit
+
+Plan par jalon (`docs/plans/jalon-<n>.md`) relu par Opus, une tâche du plan par PR, 8/10 exigé, aucune décision de conception en codant.
